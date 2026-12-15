@@ -902,7 +902,7 @@
       .podium-meter span { width:var(--meter,0%)!important; }
       .table-shell.is-visible tbody tr,.match-list.is-visible .match-card,.club-grid.is-visible .club-card { animation:none!important; }
     }</style>
-  <link rel="stylesheet" href="addons.css?v=9">
+  <link rel="stylesheet" href="jornada.css?v=15">
   <style>
     .nav-links .mobile-club-access { display: none; }
     @media (max-width: 740px) {
@@ -948,8 +948,8 @@ body{background:#f5f0e4}
 .matches-section{background:#103d2c}
 .matches-section .section-title{color:#f5f0e4}
 @media(max-width:700px){.hero-layout{min-height:0;padding-block:35px;gap:22px}.hero-layout::after{width:100%;height:100%;opacity:.09;clip-path:none}.hero-copy{background:transparent}.hero h1{font-size:clamp(2.8rem,12vw,5rem)}.hero-card{max-width:100%}}
-</style><style>.ceramic-mural{position:absolute;inset:5% 0 5% auto;width:46%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:3px;z-index:-1;pointer-events:none}.ceramic-mural i{background:var(--ceramic) center/100% 100%;display:block}.hero-layout:has(.ceramic-mural)::after{display:none}@media(max-width:700px){.ceramic-mural{width:100%;opacity:.12}}</style></head>
-<body><div role="status" style="background:#f5d477;color:#173b29;padding:12px;text-align:center;font-weight:800">ENTORNO DE PRUEBAS · Sin conexión a datos reales</div>
+</style><style>.ceramic-mural{position:absolute;inset:5% 0 5% auto;width:46%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr);gap:3px;z-index:-1;pointer-events:none}.ceramic-mural i{background:var(--ceramic) center/100% 100%;display:block}.hero-layout:has(.ceramic-mural)::after{display:none}@media(max-width:700px){.ceramic-mural{width:100%;opacity:.12}}</style><link rel="manifest" href="demo.webmanifest"></head>
+<body><div role="status" style="background:#f5d477;color:#173b29;padding:12px;text-align:center;font-weight:800">PRUEBAS · DATOS FICTICIOS · <a href="#jornada">Probar novedades ↓</a></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
     <div class="wrap nav">
@@ -958,14 +958,14 @@ body{background:#f5f0e4}
         <span class="brand-name">INTERCLUB TENIS<span>ANDALUCÍA</span></span>
       </a>
       <nav class="nav-links" id="site-navigation" aria-label="Navegación principal">
-        <a href="#formato">La competición</a>
+        <a href="#jornada">Jornada</a>
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
         <a href="#jugadores">Jugadores</a>
-        <a class="mobile-club-access" href="#gestion">Acceso a clubes</a>
+        <a class="mobile-club-access" href="#directo">Acta de prueba</a>
       </nav>
-      <a class="nav-action" href="#gestion">Acceso a clubes</a>
+      <a class="nav-action" href="#directo">Acta de prueba</a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">
         <span class="menu-icon" aria-hidden="true">
           <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -1000,7 +1000,7 @@ body{background:#f5f0e4}
           <p class="hero-copyline">Donde la ilusión de ver campeón a tu pueblo puede hacerse realidad.</p>
           <div class="hero-actions">
             <a class="button button-ivory" href="#clasificacion">Ver clasificación</a>
-            <a class="button button-ghost" href="#formato">Descubrir la competición</a>
+            <a class="button button-ghost" href="#jornada">Ver jornada</a>
           </div>
         </div>
         <aside class="hero-card" aria-label="Formato de cada eliminatoria">
@@ -1026,7 +1026,9 @@ body{background:#f5f0e4}
     </div>
     <div class="demo-strip" id="data-strip">Clubes y plantillas oficiales · Temporada pendiente de configurar</div>
 
-    <section class="paper-section" id="formato" aria-labelledby="format-title">
+    <section id="jornada"><div class="wrap"><div class="j-head"><div><small>XV INTERCLUB &nbsp; / &nbsp; DATOS FICTICIOS</small><h2>La jornada.</h2></div><div id="clock"></div></div><nav id="jtabs" aria-label="Herramientas de la jornada"></nav><div id="panel"></div><p class="j-foot">Pruebas guardadas solo en este navegador. <button id="restart">Reiniciar demostración</button></p></div></section>
+<nav id="dock" aria-label="Accesos rápidos"><a href="#inicio">Inicio</a><a href="#jornada">Jornada</a><a href="#clasificacion">Tabla</a><a href="#equipo">Mi club</a><a href="#carteles">Carteles</a></nav>
+<section class="paper-section" id="formato" aria-labelledby="format-title">
       <div class="wrap">
         <div class="section-top">
           <div><p class="section-kicker">Cómo se juega</p><h2 class="section-title" id="format-title">Cada punto<br><em>cuenta.</em></h2></div>
@@ -1053,6 +1055,7 @@ body{background:#f5f0e4}
         </div>
         <ol class="standings-podium reveal reveal-group" id="standings-podium" aria-label="Tres primeras posiciones de la clasificación"></ol>
         <div class="table-shell reveal">
+          <div class="j-key">🟢 1–8 Octavos · 🟡 9–24 Previa · 🔴 25–26 Fuera</div>
           <div class="table-scroll" role="region" aria-label="Clasificación global; desliza horizontalmente para ver todas las columnas" tabindex="0">
             <table class="standings-table">
               <thead><tr><th scope="col">Pos.</th><th scope="col">Club</th><th scope="col">Puntos</th><th scope="col">Sets +</th><th scope="col">Sets −</th><th scope="col">Dif. sets</th><th scope="col">Juegos +</th><th scope="col">Juegos −</th><th scope="col">Dif. juegos</th></tr></thead>
@@ -1070,7 +1073,7 @@ body{background:#f5f0e4}
           <div><p class="section-kicker">El marcador completo</p><h2 class="section-title" id="matches-heading">Tres partidos.<br><em>Una eliminatoria.</em></h2></div>
           <p class="section-copy" id="matches-copy">Todavía no hay actas validadas. Los resultados se publicarán después de la revisión de la organización.</p>
         </div>
-        <div class="match-toolbar"><label for="round-filter">Ver jornada</label><select id="round-filter"><option value="all">Todas las jornadas</option></select></div>
+        <div class="match-toolbar"><label for="round-filter">Ver jornada</label><select id="round-filter"><option value="all">Todas las jornadas</option><option value="1">Jornada 1</option><option value="2">Jornada 2</option></select></div>
         <div class="match-list reveal reveal-group" id="match-list"></div>
       </div>
     </section>
@@ -1167,7 +1170,7 @@ body{background:#f5f0e4}
 
   
   <script src="motion.js?v=1"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=15"></script><script src="jornada.js?v=15"></script>
 <script type="module" src="ceramic-motion.js"></script></body>
 </html>
 

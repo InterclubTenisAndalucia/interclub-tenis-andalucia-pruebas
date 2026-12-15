@@ -195,12 +195,12 @@ function matchResult(match) {
   return { home: home, away: away };
 }
 
-function makeStandings() {
+function makeStandings(matches = state.matches) {
   const table = new Map();
   state.clubs.forEach((club) => {
     table.set(club.name, { club: club, points: 0, setsFor: 0, setsAgainst: 0, gamesFor: 0, gamesAgainst: 0 });
   });
-  state.matches.forEach((match) => {
+  matches.forEach((match) => {
     (match.parts || []).forEach((part) => {
       const result = partResult(part);
       const home = table.get(match.home);
@@ -506,7 +506,7 @@ function renderDialog() {
   const federated = players.filter((player) => player.federated).length;
   const captains = players.filter((player) => player.captain).length;
   const favorite = isFavorite(club.name);
-  body.innerHTML = '<header class="club-dialog__head"><span class="club-dialog__crest">' + crestMarkup(club) + '</span><div class="club-dialog__id"><p class="club-dialog__kicker">Ficha oficial · ' + escapeHTML(club.code || "ITA") + '</p><h2 id="club-dialog-title">' + escapeHTML(club.name) + '</h2><p>' + escapeHTML(club.town) + '</p></div><button class="club-dialog__fav" type="button" data-fav="' + escapeHTML(club.name) + '" aria-pressed="' + favorite + '">' + (favorite ? "★ En favoritos" : "☆ Favorito") + '</button></header><div class="club-dialog__body"><div class="club-facts"><div class="club-fact"><strong>' + String(players.length).padStart(2, "0") + '</strong><span>Jugadores</span></div><div class="club-fact"><strong>' + String(federated).padStart(2, "0") + '</strong><span>Federados</span></div><div class="club-fact"><strong>' + String(captains).padStart(2, "0") + '</strong><span>Capitanes</span></div><div class="club-fact"><strong>' + escapeHTML(club.province || "—") + '</strong><span>Provincia</span></div></div><div class="club-dialog__section-head"><div><p class="club-dialog__kicker">Plantilla</p><h3>Jugadores</h3></div><label class="roster-sort">Ordenar por <select id="roster-sort"><option value="name"' + (state.rosterSort === "name" ? " selected" : "") + '>Nombre</option><option value="federated"' + (state.rosterSort === "federated" ? " selected" : "") + '>Federados primero</option><option value="captains"' + (state.rosterSort === "captains" ? " selected" : "") + '>Capitanes primero</option></select></label></div><div class="roster-tabs" role="tablist" aria-label="Filtrar plantilla">' + rosterTab("all", "Todos", players.length) + rosterTab("federated", "Federados", federated) + rosterTab("captains", "Capitanes", captains) + '</div><div class="roster-panel" id="roster-panel" role="tabpanel" aria-labelledby="roster-tab-all" tabindex="0"></div><div class="roster-compare" id="roster-compare" aria-live="polite" hidden></div><p class="roster-note">Plantilla registrada por el club. Los resultados deportivos se completan con las actas validadas por la organización.</p><div class="club-actions"><button class="club-action" type="button" data-share-club>Compartir club</button><button class="club-action" type="button" data-csv-club>Descargar plantilla (CSV)</button></div></div>';
+  body.innerHTML = '<header class="club-dialog__head"><span class="club-dialog__crest">' + crestMarkup(club) + '</span><div class="club-dialog__id"><p class="club-dialog__kicker">Ficha de prueba · ' + escapeHTML(club.code || "ITA") + '</p><h2 id="club-dialog-title">' + escapeHTML(club.name) + '</h2><p>' + escapeHTML(club.town) + '</p></div><button class="club-dialog__fav" type="button" data-fav="' + escapeHTML(club.name) + '" aria-pressed="' + favorite + '">' + (favorite ? "★ En favoritos" : "☆ Favorito") + '</button></header><div class="club-dialog__body"><div class="club-facts"><div class="club-fact"><strong>' + String(players.length).padStart(2, "0") + '</strong><span>Jugadores</span></div><div class="club-fact"><strong>' + String(federated).padStart(2, "0") + '</strong><span>Federados</span></div><div class="club-fact"><strong>' + String(captains).padStart(2, "0") + '</strong><span>Capitanes</span></div><div class="club-fact"><strong>' + escapeHTML(club.province || "—") + '</strong><span>Provincia</span></div></div><div class="club-dialog__section-head"><div><p class="club-dialog__kicker">Plantilla</p><h3>Jugadores</h3></div><label class="roster-sort">Ordenar por <select id="roster-sort"><option value="name"' + (state.rosterSort === "name" ? " selected" : "") + '>Nombre</option><option value="federated"' + (state.rosterSort === "federated" ? " selected" : "") + '>Federados primero</option><option value="captains"' + (state.rosterSort === "captains" ? " selected" : "") + '>Capitanes primero</option></select></label></div><div class="roster-tabs" role="tablist" aria-label="Filtrar plantilla">' + rosterTab("all", "Todos", players.length) + rosterTab("federated", "Federados", federated) + rosterTab("captains", "Capitanes", captains) + '</div><div class="roster-panel" id="roster-panel" role="tabpanel" aria-labelledby="roster-tab-all" tabindex="0"></div><div class="roster-compare" id="roster-compare" aria-live="polite" hidden></div><p class="roster-note">Plantilla registrada por el club. Los resultados deportivos se completan con las actas validadas por la organización.</p><div class="club-actions"><button class="club-action" type="button" data-share-club>Compartir club</button><button class="club-action" type="button" data-csv-club>Descargar plantilla (CSV)</button></div></div>';
   renderRoster();
 }
 
@@ -555,23 +555,14 @@ function fail(message) {
   if (playerGrid) playerGrid.innerHTML = '<div class="club-empty"><p>No se pudieron cargar los jugadores.</p></div>';
 }
 
-async function loadData() {
-  state.clubs = ["Sevilla","Córdoba","Málaga","Granada"].map((province,i)=>({id:"demo-"+i,name:"Club de prueba "+(i+1),municipality:"Localidad de ejemplo",province,town:"Localidad de ejemplo · "+province,code:"P"+(i+1),crest:null,players:Array.from({length:4},(_,j)=>({id:"demo-"+i+"-"+j,name:"Jugador ficticio "+(i+1)+"-"+(j+1),bio:"",note:"",captain:j===0,federated:false,photo:null,clubName:"Club de prueba "+(i+1),clubTown:"Localidad de ejemplo",province}))}));
-  state.players=state.clubs.flatMap(c=>c.players);
-  state.season={name:"Temporada de demostración"};
-  state.matches=[];
-  state.live=true;
-  updateTexts(); fillPlayerFilters(); renderStandings(); renderClubs(); renderPlayers(); renderSampleStats(); renderMatches("all"); syncFavoriteButtons();
-  const strip=document.getElementById("data-strip"); if(strip)strip.textContent="DEMOSTRACIÓN · Datos ficticios";
-  const footer=document.getElementById("footer-copy"); if(footer)footer.textContent="Entorno de pruebas · Sin datos oficiales";
-}
+let loadData;
 
 function updateTexts() {
   const season = state.season;
   const strip = document.getElementById("data-strip");
   if (strip) strip.textContent = season ? season.name + " · Datos oficiales · Solo actas validadas" : "Clubes y plantillas oficiales · Temporada pendiente de configurar";
   const kicker = document.getElementById("hero-kicker");
-  if (kicker) kicker.textContent = (season ? season.name : "Clubes oficiales") + " · Andalucía";
+  if (kicker) kicker.textContent = (season ? season.name : "Clubes de prueba") + " · Andalucía";
   const standingsCopy = document.getElementById("standings-copy");
   if (standingsCopy) standingsCopy.textContent = season ? "Clasificación actualizada con resultados validados" : "Sin actas validadas todavía";
   const stamp = document.getElementById("standings-stamp");
@@ -597,7 +588,7 @@ function renderSampleStats() {
   const provinces = new Set(state.clubs.map((club) => club.province).filter(Boolean)).size;
   const wrap = document.getElementById("sample-stats");
   if (!wrap) return;
-  wrap.innerHTML = '<div class="format-feature"><strong>' + totalClubs + '</strong><span>Clubes oficiales</span></div><div class="format-item"><strong>' + totalPlayers + '</strong><span>Jugadores registrados</span><small>Plantillas inscritas por los clubes</small></div><div class="format-item"><strong>' + federated + '</strong><span>Jugadores federados</span><small>Datos de la base oficial</small></div><div class="format-item"><strong>' + provinces + '</strong><span>Provincias</span><small>Andalucía en la pista</small></div>';
+  wrap.innerHTML = '<div class="format-feature"><strong>' + totalClubs + '</strong><span>Clubes de prueba</span></div><div class="format-item"><strong>' + totalPlayers + '</strong><span>Jugadores registrados</span><small>Plantillas inscritas por los clubes</small></div><div class="format-item"><strong>' + federated + '</strong><span>Jugadores federados</span><small>Datos ficticios</small></div><div class="format-item"><strong>' + provinces + '</strong><span>Provincias</span><small>Andalucía en la pista</small></div>';
 }
 
 /* --- Acciones de ficha --- */
@@ -822,4 +813,4 @@ async function start() {
   }
 }
 
-start();
+

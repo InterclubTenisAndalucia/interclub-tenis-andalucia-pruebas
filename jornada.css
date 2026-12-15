@@ -1,0 +1,36 @@
+#jornada{background:#f6f3e7;color:#103e30;padding:clamp(36px,6vw,88px) 0;scroll-margin-top:78px}
+#jornada .wrap{max-width:1180px}
+.j-head,.jr,.j-foot,#jtabs,.j-key{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#jornada h2,#jornada h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.045em;line-height:1.04;margin:10px 0}
+#jornada h2{font-size:clamp(46px,6vw,84px)}
+#jornada h3{font-size:clamp(25px,3vw,39px)}
+#jornada small,#clock,.j-foot,.j-key{font:800 12px/1.6 Manrope,sans-serif;letter-spacing:.04em}
+#jornada p{margin:12px 0;line-height:1.55}
+#jtabs{justify-content:flex-start;gap:6px;margin:18px 0 24px}
+#jornada :is(button,select,input,textarea),#jornada .ja{display:inline-block;max-width:100%;border:1px solid #c5cfc2;border-radius:12px;background:#fffef8;color:#063e2e;padding:11px 15px;font:700 14px/1.45 Manrope,sans-serif;cursor:pointer;min-height:44px;text-decoration:none}
+#jornada label{font-size:13px;font-weight:800;display:grid;gap:6px;max-width:100%}
+#jornada :is(input,textarea){cursor:text;width:100%}
+#jornada button:hover,#jornada button[aria-pressed=true],#jornada button.go,#jornada .ja{background:#084933;color:white;border-color:#084933}
+#jornada :focus-visible{outline:3px solid #c07a13;outline-offset:2px}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin:16px 0}
+.jc,.j-key{background:#fffef8;border:1px solid #dbdfd1;border-radius:18px;padding:clamp(16px,2vw,28px);min-width:0;color:#103e30;overflow-wrap:anywhere}
+.jc.dark{background:radial-gradient(circle at 100% 0,#206c4c,transparent 58%),#073d2e;color:#fffdf1}
+.jc.dark small,.jc.dark h3{color:#f6d582}
+.jr{padding:10px 0;border-bottom:1px solid #99ae993d}
+.jr:last-child{border:0}
+.jr strong{font-size:19px}
+.j-key{border-radius:0;justify-content:center}
+#standings-rows tr,.projection{border-left:5px solid var(--zone,#199360)}
+#standings-rows tr:nth-child(n+9){--zone:#e8b22a}
+#standings-rows tr:nth-child(n+25){--zone:#cf5245}
+.projection{padding-left:12px}
+#panel canvas{display:block;width:100%;max-width:370px;margin:auto;border-radius:12px}
+#jornada .j-foot{margin:26px 0 0}
+#dock{display:none}
+@media(max-width:740px){
+#dock{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:90;justify-content:space-evenly;background:#063e30;color:white;padding:15px 0 calc(15px + env(safe-area-inset-bottom));font:bold 13px Manrope,sans-serif}
+body{padding-bottom:66px}#back-to-top{bottom:72px}
+#jtabs button{flex:auto;padding:8px;font-size:13px}
+#jornada .wrap{width:92%}
+#jornada select{font-size:16px}
+}
