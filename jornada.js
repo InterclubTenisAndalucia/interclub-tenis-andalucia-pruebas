@@ -64,7 +64,7 @@ const tabs={jornada:'Calendario',equipo:'Mi equipo',directo:'Directo y actas',si
 function show(t,scroll=false){
  tab=t;el('jtabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-act="tab" data-id="${k}" aria-pressed="${tab===k}">${v}</button>`).join('');
  panel.innerHTML=views[t]();
- if(t==='carteles')poster();
+ if(t==='carteles'){poster();el('imagePreview').src=el('poster').toDataURL('image/png')}
  if(scroll)el('jornada').scrollIntoView({behavior:'instant'})
 }
 function gameCard(g){
@@ -136,11 +136,11 @@ function copyText(){
  return 'PRUEBAS · XV Interclub Tenis Andalucía\n'+(kind===1?'Clasificación · '+rank.slice(0,3).map((x,i)=>(i+1)+'. '+x.club.name+' ('+x.points+' pt)').join(' · '):'Jornada '+g.r+' · '+pair(g)+'\n'+(s?'Resultado '+result(s).join('–')+'\n'+s.map((l,i)=>labels[i]+' · '+l).join('\n'):date(g)+' · '+g.home))+'\n#InterclubTenisAndalucía'
 }
 function studio(){
- return grid(card('Estudio de carteles',sel('kind','Contenido',['Encuentro','Clasificación','Estadísticas del encuentro'],kind)+(kind===1?'':sel('art','Partido',games.map(g=>'J'+g.r+' · '+pair(g)),art))+sel('format','Formato',['Historia · 9:16','Publicación · 4:5','Cuadrado · 1:1'],format)+'<p>'+btn('download','Descargar PNG','','go')+' '+btn('share','Compartir')+'</p><textarea rows="7" aria-label="Texto para redes" id="caption">'+escapeHTML(copyText())+'</textarea>'+btn('copy','Copiar texto'))+'<canvas aria-label="Vista previa del cartel" id="poster"></canvas>')
+ return grid(card('Estudio de carteles',sel('kind','Contenido',['Encuentro','Clasificación','Estadísticas del encuentro'],kind)+(kind===1?'':sel('art','Partido',games.map(g=>'J'+g.r+' · '+pair(g)),art))+sel('format','Formato',['Historia · 9:16','Publicación · 4:5','Cuadrado · 1:1'],format)+'<p>'+btn('download','Descargar PNG','','go')+' '+btn('share','Compartir')+'</p><textarea rows="7" aria-label="Texto para redes" id="caption">'+escapeHTML(copyText())+'</textarea>'+btn('copy','Copiar texto'))+'<div><canvas hidden id="poster"></canvas><img id="imagePreview" alt="Vista previa del cartel" style="width:100%;max-width:370px;height:auto;display:block;margin:auto;border-radius:12px"><p id="imageHint" role="status">También puedes guardar la imagen manteniéndola pulsada.</p></div>')
 }
 function poster(){
  let c=el('poster'),g=games[art],s=scores(g),h=[1920,1350,1080][format];c.width=1080;c.height=h;
- let ctx=c.getContext('2d'),gold='#edce80',paper='#fff6df',green='#073c2d';
+ c.style.display='none';let ctx=c.getContext('2d'),gold='#edce80',paper='#fff6df',green='#073c2d';
  ctx.fillStyle=green;ctx.fillRect(0,0,1080,h);
  for(let y of [65,h-65])for(let x=0;x<=1080;x+=90){
  ctx.save();ctx.translate(x,y);ctx.strokeStyle=gold;ctx.lineWidth=3;
@@ -189,7 +189,17 @@ panel.onchange=e=>{
  }
  save();show(tab);el(id)?.focus({preventScroll:true})
 };
-function download(){let a=document.createElement('a');a.download='Interclub-pruebas-'+art+'.png';a.href=el('poster').toDataURL();a.click()}
+function download(){
+ const c=el('poster');
+ c.toBlob(blob=>{
+  if(!blob){showToast('No se pudo exportar la imagen');return}
+  const link=document.createElement('a'),url=URL.createObjectURL(blob);
+  link.href=url;link.download='Interclub-pruebas-'+art+'.png';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  el('imageHint').textContent='Si no aparece la descarga, mantén pulsado el cartel y elige «Guardar imagen».';
+ },'image/png')
+}
 el('jornada').onclick=async e=>{
  const b=e.target.closest('button[data-act]');if(!b)return;
  const {act,id}=b.dataset,i=Number(id),g=games[chosen];
