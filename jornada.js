@@ -146,7 +146,7 @@ function fans(){
 }
 function historyView(){
  const shields=[2015,2016,2020,2021].map(year=>card('🏆 '+year,'<strong>Club de Tenis Casariche</strong><p><a href="https://www.casariche.es/?p='+(year===2021?'37441':'30505')+'">Crónica del Ayuntamiento ↗</a></p>')).join('');
- return '<h3>XIV edición · Jerez</h3>'+grid(card('Final de la Copa Ensaladera',row('Raket Club Jerez','Finalista')+'<p>Rival y marcador pendientes de confirmar.</p>','dark')+card('Tercer y cuarto puesto',row('Club de Tenis Pedrera','3.º')+row('Club de Tenis Montoro','4.º')+'<p>Marcador pendiente de confirmar.</p>')+card('Final de Consolación',row('Rute B','2')+row('CD Tenis Gilena','1')))+'<h3>Palmarés de la Copa Ensaladera</h3>'+grid(shields)+'<p>Archivo en construcción. Las demás ediciones están pendientes de documentación.</p>';
+ return '<h3>XIV edición · Jerez</h3>'+grid(card('Final de la Copa Ensaladera',row('Raket Club Jerez','2')+row('Mirabueno','1')+'<p>Campeón de la Copa Ensaladera · Raket Club Jerez</p>','dark')+card('Tercer y cuarto puesto',row('Club de Tenis Pedrera','2')+row('Club de Tenis Montoro','1')+'<p>3.º Pedrera · 4.º Montoro</p>')+card('Final de Consolación',row('Rute B','2')+row('CD Tenis Gilena','1')))+'<h3>Palmarés de la Copa Ensaladera</h3>'+grid(card('🏆 XIV edición','<strong>Raket Club Jerez</strong><p>Final frente a Mirabueno · 2–1</p>')+shields)+'<p>Archivo en construcción. Las demás ediciones están pendientes de documentación.</p>';
 }
 const views={jornada:calendar,equipo:team,directo:direct,simulador:simulation,cuadro:draw,duelo:duel,aficion:fans,historia:historyView};
 
