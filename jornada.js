@@ -1,11 +1,11 @@
 
 /* XV Interclub. Sandbox local sin cuentas ni consultas remotas. */
 (()=>{
-const el=id=>document.getElementById(id), panel=el('panel'), key='ita-xv-pruebas-15';
+const el=id=>document.getElementById(id), panel=el('panel'), key='ita-xv-pruebas-17';
 const provinces=['Sevilla','Córdoba','Málaga','Cádiz','Huelva','Granada','Jaén','Almería'];
-const towns='Gilena,Pedrera,Estepa,Osuna,Arahal,Écija,Marchena,Casariche,Puente Genil,Moriles,Rute,Montilla,Fernán Núñez,Córdoba,Antequera,Humilladero,Málaga,Ronda,Ubrique,Jerez,Cádiz,Rociana,Huelva,Granada,Jaén,Almería'.split(',');
+const towns='Gilena,Pedrera,Estepa,Osuna,Arahal,Écija,Marchena,Casariche,Puente Genil,Moriles,Rute,Montilla,Fernán Núñez,Jaén,Guadix,Baza,Málaga,Ronda,Ubrique,Jerez,Cádiz,Rociana,Huelva,Sevilla,Granada,Almería'.split(',');
 const teams=towns.map((name,i)=>{
- const province=provinces[[0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,3,3,4,4,5,6,7][i]];
+ const province=provinces[[0,0,0,0,0,0,0,0,1,1,1,1,1,6,5,5,2,2,3,3,3,4,4,0,5,7][i]];
  return {name,id:'xv'+i,code:initials(name),province,municipality:name,town:name+' · '+province,players:Array.from({length:4},(_,j)=>({
  id:'xv'+i+'-'+j,name:['Álex','Carmen','Javi','Lucía'][j]+' · '+name,clubName:name,province,clubTown:name,captain:!j,federated:j%2===0,bio:'Perfil ficticio',note:'',photo:null}))}
 });
@@ -13,11 +13,15 @@ const players=teams.flatMap(c=>c.players);
 let db={};
 try{db=JSON.parse(localStorage.getItem(key))||{}}catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(db))}catch{showToast('Cambios solo en esta pestaña')}};
-db.date??=Date.now()+3*86400000;
+// Próximo sábado por la mañana, horario de demostración.
+const saturday=new Date();
+saturday.setUTCDate(saturday.getUTCDate()+((6-saturday.getUTCDay()+7)%7||7));
+saturday.setUTCHours(9,0,0,0);
+db.date??=saturday.getTime();
 db.drafts??={}; db.valid??={}; db.picks??={}; db.posts??={}; save();
 const games=Array.from({length:26},(_,id)=>{
- const i=id%13,r=id<13?1:2,h=2*i+(r-1),a=r===1?h+1:(h+1)%26;
- return {id,r,h,a,home:towns[h],away:towns[a],date:new Date(db.date+(r-2)*604800000+i*1800000)}
+ const i=id%13,r=id<13?1:2,h=2*i+(r-1),a=r===1?h+1:[2,0,6,16,10,12,8,24,18,20,22,4,14][i];
+ return {id,r,h,a,home:towns[h],away:towns[a],date:new Date(db.date+(r-2)*604800000+(i%5)*1800000)}
 });
 const pair=g=>g.home+' – '+g.away;
 const date=g=>g.date.toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'});
