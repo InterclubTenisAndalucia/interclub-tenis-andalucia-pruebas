@@ -64,18 +64,18 @@ loadData=async()=>{
  fillPlayerFilters();renderClubs();renderPlayers();renderSampleStats();syncFavoriteButtons();refresh();
  el('footer-copy').textContent='Entorno de pruebas · Resultados y perfiles ficticios';
 };
-const tabs={jornada:'Calendario',equipo:'Mi equipo',directo:'Directo y actas',simulador:'Simulador',cuadro:'Cuadro',carteles:'Carteles',duelo:'Estadísticas',aficion:'Porra y MVP',mapa:'Pueblos',historia:'15 aniversario'};
+const tabs={jornada:'Calendario',equipo:'Mi equipo',directo:'Directo y actas',simulador:'Simulador',cuadro:'Cuadro',duelo:'Estadísticas',aficion:'Porra y MVP',historia:'15 aniversario'};
 function show(t,scroll=false){
  tab=t;el('jtabs').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-act="tab" data-id="${k}" aria-pressed="${tab===k}">${v}</button>`).join('');
  panel.innerHTML=views[t]();
- if(t==='carteles'){poster();el('imagePreview').src=el('poster').toDataURL('image/png')}
+
  if(scroll)el('jornada').scrollIntoView({behavior:'instant'})
 }
 function gameCard(g){
  const s=scores(g),live=!s&&db.drafts[g.id]?.some(Boolean),[a,b]=result(draft(g));
  return card('',`<small>J${g.r} &nbsp; / &nbsp; ${s?'VALIDADO':live?'● PROVISIONAL':'PROGRAMADO'}</small>
  ${row('<strong>'+g.home+'</strong>',s||live?a:'')+row('<strong>'+g.away+'</strong>',s||live?b:'')}
- <p>${date(g)} · ${g.home}</p>${btn('game',s?'Ver acta':'Probar directo',g.id)} ${btn('art','Cartel',g.id)}`)
+ <p>${date(g)} · ${g.home}</p>${btn('game',s?'Ver acta':'Probar directo',g.id)}`)
 }
 function calendar(){
  let list=[...games.slice(13),...games.slice(0,13)].filter(g=>!filter||filter===g.r||filter===3&&[g.home,g.away].some(isFavorite)||filter===4&&!scores(g));
@@ -87,7 +87,7 @@ function team(){
 }
 function direct(){
  let g=games[chosen],s=scores(g),lines=draft(g);
- return sel('game','Encuentro de prueba',games.map(g=>'J'+g.r+' · '+pair(g)),chosen)+grid(card(pair(g),`<small>${s?'VALIDADO':'MARCADOR PROVISIONAL'} · J${g.r}</small><h3 id="liveScore">${result(lines).join(' – ')}</h3><p>${date(g)} · ${g.home}</p>${btn('art','Preparar cartel',chosen)}`,'dark')+card('Acta de prueba',`<p>Introduce cada partido terminado desde el lado local. Ejemplo: 6-4 3-6 7-5. Puedes dejar partidos pendientes.</p>${labels.map((l,i)=>`<label>${l}<input id="set${i}" placeholder="6-4 6-3" ${s?'readonly':''} value="${escapeHTML(lines[i])}"></label>`).join('')}<p role="status" id="feedback"></p>${s?g.r===2?btn('undo','Reabrir acta'):'Primera jornada de ejemplo':btn('fill','Rellenar ejemplo')+' '+btn('save','Guardar provisional')+' '+btn('validate','Validar acta','','go')}`))
+ return sel('game','Encuentro de prueba',games.map(g=>'J'+g.r+' · '+pair(g)),chosen)+grid(card(pair(g),`<small>${s?'VALIDADO':'MARCADOR PROVISIONAL'} · J${g.r}</small><h3 id="liveScore">${result(lines).join(' – ')}</h3><p>${date(g)} · ${g.home}</p>`,'dark')+card('Acta de prueba',`<p>Introduce cada partido terminado desde el lado local. Ejemplo: 6-4 3-6 7-5. Puedes dejar partidos pendientes.</p>${labels.map((l,i)=>`<label>${l}<input id="set${i}" placeholder="6-4 6-3" ${s?'readonly':''} value="${escapeHTML(lines[i])}"></label>`).join('')}<p role="status" id="feedback"></p>${s?g.r===2?btn('undo','Reabrir acta'):'Primera jornada de ejemplo':btn('fill','Rellenar ejemplo')+' '+btn('save','Guardar provisional')+' '+btn('validate','Validar acta','','go')}`))
 }
 function simulation(){
  let next=games.filter(g=>!scores(g)),projected=makeStandings(state.matches.concat(next.filter(g=>sim[g.id]!=null).map(g=>match(g,sample(g,sim[g.id])))));
@@ -128,44 +128,10 @@ function fans(){
  }).join('');
  return grid(card('La porra',row('Aciertos',points+' / '+done)+body)+card('Jugador de la jornada','<p>Voto de prueba guardado en este dispositivo. Puedes cambiarlo.</p>'+sel('vote','Mi voto',['Elige a un jugador',...people],db.vote||0)+(db.vote?'<p>Voto guardado · '+people[db.vote-1]+'</p>':''),'dark'))
 }
-function villages(){
- const xy=[[37,41],[54,25],[54,67],[30,75],[13,42],[72,53],[74,20],[90,53]];
- return grid(card('Andalucía',`<p>Selecciona una provincia en el mapa esquemático.</p><div style="position:relative;aspect-ratio:1.55;background:#e2ebdb;clip-path:polygon(0 26%,22% 8%,39% 20%,49% 0,95% 3%,90% 27%,100% 48%,91% 80%,56% 80%,29% 99%,0 58%)">${xy.map(([x,y],i)=>`<button aria-label="${provinces[i]}" aria-pressed="${i===province}" data-act="province" data-id="${i}" style="position:absolute;left:${x}%;top:${y}%;transform:translate(-50%,-50%);padding:4px;min-width:40px">${['SE','CO','MA','CA','H','GR','J','AL'][i]}</button>`).join('')}</div>`+sel('province','Provincia',provinces,province))+card(provinces[province],teams.map((c,i)=>c.province===provinces[province]?row(c.name,btn('team','Ficha',i)):'').join('')))+card('Un pueblo, un sueño',sel('club','Localidad',towns,club)+`<p>¿Qué significa para ti defender a ${towns[club]}?</p><textarea id="post" maxlength="500" aria-label="Tu historia" rows="3">${escapeHTML(db.posts[club]||'')}</textarea>${btn('post','Guardar en este dispositivo')}`)
-}
 function historyView(){
  return grid(card('XIV edición','<p>Jerez · Final de Consolación</p>'+row('CD Tenis Gilena','1')+row('Rute B','2')+'<p>Rute B levantó la copa de Consolación.</p>','dark')+card('XV aniversario','<p>Pedrera y Gilena · Dos jornadas, una en casa y otra fuera. Los ocho primeros pasan a octavos y del 9.º al 24.º juegan la previa.</p>'+btn('tab','Explorar cuadro','cuadro'))+card('Salón de la Fama','<p>Ventippo Casariche · Cuatro Ensaladeras.</p><p>Archivo parcial. Faltan las actas históricas para completar el palmarés.</p>'))
 }
-function copyText(){
- let g=games[art],s=scores(g);
- return 'PRUEBAS · XV Interclub Tenis Andalucía\n'+(kind===1?'Clasificación · '+rank.slice(0,3).map((x,i)=>(i+1)+'. '+x.club.name+' ('+x.points+' pt)').join(' · '):'Jornada '+g.r+' · '+pair(g)+'\n'+(s?'Resultado '+result(s).join('–')+'\n'+s.map((l,i)=>labels[i]+' · '+l).join('\n'):date(g)+' · '+g.home))+'\n#InterclubTenisAndalucía'
-}
-function studio(){
- return grid(card('Estudio de carteles',sel('kind','Contenido',['Encuentro','Clasificación','Estadísticas del encuentro'],kind)+(kind===1?'':sel('art','Partido',games.map(g=>'J'+g.r+' · '+pair(g)),art))+sel('format','Formato',['Historia · 9:16','Publicación · 4:5','Cuadrado · 1:1'],format)+'<p>'+btn('download','Descargar PNG','','go')+' '+btn('share','Compartir')+'</p><textarea rows="7" aria-label="Texto para redes" id="caption">'+escapeHTML(copyText())+'</textarea>'+btn('copy','Copiar texto'))+'<div><canvas hidden id="poster"></canvas><img id="imagePreview" alt="Vista previa del cartel" style="width:100%;max-width:370px;height:auto;display:block;margin:auto;border-radius:12px"><p id="imageHint" role="status">También puedes guardar la imagen manteniéndola pulsada.</p></div>')
-}
-function poster(){
- let c=el('poster'),g=games[art],s=scores(g),h=[1920,1350,1080][format];c.width=1080;c.height=h;
- c.style.display='none';let ctx=c.getContext('2d'),gold='#edce80',paper='#fff6df',green='#073c2d';
- ctx.fillStyle=green;ctx.fillRect(0,0,1080,h);
- for(let y of [65,h-65])for(let x=0;x<=1080;x+=90){
- ctx.save();ctx.translate(x,y);ctx.strokeStyle=gold;ctx.lineWidth=3;
- for(let j=0;j<8;j++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.ellipse(0,20,10,23,0,0,Math.PI*2);ctx.stroke()}ctx.restore()
- }
- function line(t,y,size,color=paper,font='Georgia'){
- ctx.textAlign='center';ctx.fillStyle=color;ctx.font='bold '+size+'px '+font;ctx.fillText(t,540,h*y,940)
- }
- line('XV    /    INTERCLUB TENIS ANDALUCÍA',.17,38,gold,'sans-serif');
- if(kind===1){
- line('Clasificación',.265,78);
- rank.slice(0,8).forEach((x,i)=>line((i+1)+'    ·    '+x.club.name+'    /    '+x.points+' pt',.34+i*.063,46,i%2?gold:paper))
- }else{
- line('JORNADA '+g.r+'   /   '+(s?'RESULTADO':'PRÓXIMO ENCUENTRO'),.26,32,gold,'sans-serif');
- line(g.home,.39,98);line(s?result(s).join('   –   '):'VS',.535,126,gold);line(g.away,.645,98);
- if(kind===2&&s)s.forEach((l,i)=>line(labels[i]+'     '+l,.712+i*.052,36));
- else line(s?'Dos individuales  ·  Un dobles':date(g)+'  ·  '+g.home,.77,43)
- }
- line('DEMOSTRACIÓN    /    DATOS FICTICIOS',.875,28,gold,'sans-serif')
-}
-const views={jornada:calendar,equipo:team,directo:direct,simulador:simulation,cuadro:draw,carteles:studio,duelo:duel,aficion:fans,mapa:villages,historia:historyView};
+const views={jornada:calendar,equipo:team,directo:direct,simulador:simulation,cuadro:draw,duelo:duel,aficion:fans,historia:historyView};
 
 
 function nav(t){
@@ -185,31 +151,20 @@ panel.onchange=e=>{
  case 'p1':p1=v;break;
  case 'p2':p2=v;break;
  case 'vote':db.vote=v;break;
- case 'province':province=v;break;
- case 'art':art=v;break;
- case 'kind':kind=v;break;
- case 'format':format=v;break;
+
+
+
+
  default:return
  }
  save();show(tab);el(id)?.focus({preventScroll:true})
 };
-function download(){
- const c=el('poster');
- c.toBlob(blob=>{
-  if(!blob){showToast('No se pudo exportar la imagen');return}
-  const link=document.createElement('a'),url=URL.createObjectURL(blob);
-  link.href=url;link.download='Interclub-pruebas-'+art+'.png';
-  document.body.append(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  el('imageHint').textContent='Si no aparece la descarga, mantén pulsado el cartel y elige «Guardar imagen».';
- },'image/png')
-}
 el('jornada').onclick=async e=>{
  const b=e.target.closest('button[data-act]');if(!b)return;
  const {act,id}=b.dataset,i=Number(id),g=games[chosen];
  switch(act){
  case 'tab':return nav(id);
- case 'art':art=i;kind=0;return nav('carteles');
+
  case 'game':chosen=i;return nav('directo');
  case 'team':selectClub(i);return nav('equipo');
  case 'player':p1=i;p2=(i+4)%104;return nav('duelo');
@@ -223,22 +178,14 @@ el('jornada').onclick=async e=>{
  }
  db.drafts[chosen]=a;
  if(act==='validate'){db.valid[chosen]=a;bracket={};refresh()}
- showToast(act==='save'?'Provisional guardado · Tabla sin cambios':'Acta validada · Tabla y cartel actualizados');break
+ showToast(act==='save'?'Provisional guardado · Tabla sin cambios':'Acta validada · Clasificación actualizada');break
  }
  case 'undo':delete db.valid[chosen];bracket={};refresh();break;
  case 'clear':sim={};break;
  case 'resetDraw':bracket={};break;
  case 'win':{let [k,n,z]=id.split('_');bracket[k+'_'+n]=towns[z];for(let x in bracket)if(+x.split('_')[0]>+k)delete bracket[x];break}
  case 'post':db.posts[club]=el('post').value;showToast('Historia guardada en este navegador');break;
- case 'province':province=i;break;
- case 'download':return download();
- case 'copy':try{await navigator.clipboard.writeText(el('caption').value);showToast('Texto copiado')}catch{el('caption').select();showToast('Texto seleccionado para copiar')}return;
- case 'share':{
- let text=el('caption').value;
- let blob=await new Promise(r=>el('poster').toBlob(r));
- let files=[new File([blob],'Interclub.png',{type:'image/png'})];
- try{if(navigator.canShare?.({files}))await navigator.share({files,text});else{download();showToast('Imagen descargada para compartir')}}catch(err){if(err.name!=='AbortError')download()}return
- }
+
  }
  save();show(tab)
 };
