@@ -18,7 +18,7 @@ const saturday=new Date();
 saturday.setUTCDate(saturday.getUTCDate()+((6-saturday.getUTCDay()+7)%7||7));
 saturday.setUTCHours(9,0,0,0);
 db.date??=saturday.getTime();
-db.drafts??={}; db.valid??={}; db.picks??={}; db.posts??={}; save();
+db.drafts??={}; db.valid??={}; db.picks??={}; db.posts??={}; db.mvp??={}; save();
 const games=Array.from({length:26},(_,id)=>{
  const i=id%13,r=id<13?1:2,h=2*i+(r-1),a=r===1?h+1:[2,0,6,16,10,12,8,24,18,20,22,4,14][i];
  return {id,r,h,a,home:towns[h],away:towns[a],date:new Date(db.date+(r-2)*604800000+(i%5)*1800000)}
@@ -87,7 +87,7 @@ function team(){
 }
 function direct(){
  let g=games[chosen],s=scores(g),lines=draft(g);
- return sel('game','Encuentro de prueba',games.map(g=>'J'+g.r+' · '+pair(g)),chosen)+grid(card(pair(g),`<small>${s?'VALIDADO':'MARCADOR PROVISIONAL'} · J${g.r}</small><h3 id="liveScore">${result(lines).join(' – ')}</h3><p>${date(g)} · ${g.home}</p>`,'dark')+card('Acta de prueba',`<p>Introduce cada partido terminado desde el lado local. Ejemplo: 6-4 3-6 7-5. Puedes dejar partidos pendientes.</p>${labels.map((l,i)=>`<label>${l}<input id="set${i}" placeholder="6-4 6-3" ${s?'readonly':''} value="${escapeHTML(lines[i])}"></label>`).join('')}<p role="status" id="feedback"></p>${s?g.r===2?btn('undo','Reabrir acta'):'Primera jornada de ejemplo':btn('fill','Rellenar ejemplo')+' '+btn('save','Guardar provisional')+' '+btn('validate','Validar acta','','go')}`))
+ return sel('game','Encuentro de prueba',games.map(g=>'J'+g.r+' · '+pair(g)),chosen)+grid(card(pair(g),`<small>${s?'VALIDADO':'MARCADOR PROVISIONAL'} · J${g.r}</small><h3 id="liveScore">${result(lines).join(' – ')}</h3><p>${date(g)} · ${g.home}</p>`,'dark')+card('Acta de prueba',`<p>Introduce cada partido terminado desde el lado local. Ejemplo: 6-4 3-6 7-5. Puedes dejar partidos pendientes.</p>${labels.map((l,i)=>`<label>${l}<br>${names(g.h,i).join(" y ")} frente a ${names(g.a,i).join(" y ")}<input id="set${i}" placeholder="6-4 6-3" ${s?'readonly':''} value="${escapeHTML(lines[i])}"></label>`).join('')}<p role="status" id="feedback"></p>${s?g.r===2?btn('undo','Reabrir acta'):'Primera jornada de ejemplo':btn('fill','Rellenar ejemplo')+' '+btn('save','Guardar provisional')+' '+btn('validate','Validar acta','','go')}`)+card('MVP del encuentro',mvp(g)))
 }
 function simulation(){
  let next=games.filter(g=>!scores(g)),projected=makeStandings(state.matches.concat(next.filter(g=>sim[g.id]!=null).map(g=>match(g,sample(g,sim[g.id])))));
@@ -119,17 +119,34 @@ function stats(i){
 }
 const people=players.map(p=>p.name);
 function duel(){return grid(sel('p1','Jugador A',people,p1)+sel('p2','Jugador B',people,p2))+grid(stats(p1)+stats(p2))}
+function mvp(g){
+ const playing=labels.map((_,i)=>names(g.h,i).concat(names(g.a,i)));
+ return ['Encuentro completo',...labels].map((title,i)=>{
+   const roster=i?playing[i-1]:[...new Set(playing.flat())];
+   const id='mvp'+g.id+'_'+i;
+   return sel(id,title,['Elige tu MVP',...roster],db.mvp[id]||0);
+ }).join('')+'<p>Tu voto se guarda en este dispositivo.</p>';
+}
 function fans(){
  let points=0,done=0;
- let body=games.slice(13).map(g=>{
- let pred=db.picks[g.id],s=scores(g);
- if(s&&pred!=null){done++;points+=+(pred===result(s)[0])}
- return row(pair(g),s?'Fin '+result(s).join('–')+' · '+(pred==null?'Sin porra':'Tu pronóstico: '+pred+'–'+(3-pred)):db.drafts[g.id]?.some(Boolean)?'Cerrada':sel('pick'+g.id,'',['Pronóstico','0–3','1–2','2–1','3–0'],(pred??-1)+1))
+ const options=['0–3','1–2','2–1','3–0'];
+ const cards=games.slice(13).map(g=>{
+   const pick=db.picks[g.id],score=scores(g);
+   if(score&&pick!=null){done++;points+=Number(pick===result(score)[0])}
+   const counts=options.map((_,i)=>1+(g.id*3+i*5)%9+Number(pick===i));
+   const total=counts.reduce((sum,n)=>sum+n,0),highest=Math.max(...counts);
+   const bars=options.map((label,i)=>{
+     const pct=Math.round(counts[i]*100/total);
+     return '<div class="jr"><span>'+label+(counts[i]===highest?' · Más votado':'')+'</span><progress aria-label="'+label+'" value="'+counts[i]+'" max="'+total+'" style="width:28%;accent-color:#196246"></progress><b>'+pct+' %</b></div>';
+   }).join('');
+   const control=score||db.drafts[g.id]?.some(Boolean)?'<p>Porra cerrada'+(pick==null?'':' · Tu voto '+options[pick])+'</p>':sel('pick'+g.id,'Tu pronóstico',['Elige resultado',...options],(pick??-1)+1);
+   return card(pair(g),control+bars+'<small>'+total+' votos de prueba</small>');
  }).join('');
- return grid(card('La porra',row('Aciertos',points+' / '+done)+body)+card('Jugador de la jornada','<p>Voto de prueba guardado en este dispositivo. Puedes cambiarlo.</p>'+sel('vote','Mi voto',['Elige a un jugador',...people],db.vote||0)+(db.vote?'<p>Voto guardado · '+people[db.vote-1]+'</p>':''),'dark'))
+ return '<p>Porcentajes de demostración con votos simulados y tu pronóstico en este dispositivo. Aciertos: '+points+' de '+done+'.</p>'+sel('fanGame','Elegir encuentro para votar al MVP',games.map(pair),chosen)+card('MVP · '+pair(games[chosen]),mvp(games[chosen]))+grid(cards);
 }
 function historyView(){
- return grid(card('XIV edición','<p>Jerez · Final de Consolación</p>'+row('CD Tenis Gilena','1')+row('Rute B','2')+'<p>Rute B levantó la copa de Consolación.</p>','dark')+card('XV aniversario','<p>Pedrera y Gilena · Dos jornadas, una en casa y otra fuera. Los ocho primeros pasan a octavos y del 9.º al 24.º juegan la previa.</p>'+btn('tab','Explorar cuadro','cuadro'))+card('Salón de la Fama','<p>Ventippo Casariche · Cuatro Ensaladeras.</p><p>Archivo parcial. Faltan las actas históricas para completar el palmarés.</p>'))
+ const shields=[2015,2016,2020,2021].map(year=>card('🏆 '+year,'<strong>Club de Tenis Casariche</strong><p><a href="https://www.casariche.es/?p='+(year===2021?'37441':'30505')+'">Crónica del Ayuntamiento ↗</a></p>')).join('');
+ return '<h3>XIV edición · Jerez</h3>'+grid(card('Final de la Copa Ensaladera',row('Raket Club Jerez','Finalista')+'<p>Rival y marcador pendientes de confirmar.</p>','dark')+card('Tercer y cuarto puesto',row('Club de Tenis Pedrera','3.º')+row('Club de Tenis Montoro','4.º')+'<p>Marcador pendiente de confirmar.</p>')+card('Final de Consolación',row('Rute B','2')+row('CD Tenis Gilena','1')))+'<h3>Palmarés de la Copa Ensaladera</h3>'+grid(shields)+'<p>Archivo en construcción. Las demás ediciones están pendientes de documentación.</p>';
 }
 const views={jornada:calendar,equipo:team,directo:direct,simulador:simulation,cuadro:draw,duelo:duel,aficion:fans,historia:historyView};
 
@@ -142,7 +159,9 @@ function lines(){return labels.map((_,j)=>el('set'+j).value.trim())}
 panel.oninput=e=>{if(e.target.id.startsWith('set'))el('liveScore').textContent=result(lines()).join(' – ')};
 panel.onchange=e=>{
  let id=e.target.id,v=Number(e.target.value);
- if(id.startsWith('sim'))sim[id.slice(3)]=v?v-1:null;
+ if(id.startsWith('mvp'))db.mvp[id]=v;
+ else if(id==='fanGame')chosen=v;
+ else if(id.startsWith('sim'))sim[id.slice(3)]=v?v-1:null;
  else if(id.startsWith('pick'))db.picks[id.slice(4)]=v?v-1:null;
  else switch(id){
  case 'game':chosen=v;break;
